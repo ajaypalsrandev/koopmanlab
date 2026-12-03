@@ -13,7 +13,7 @@ output location with `--output-dir /path/to/output`.
 For every regime and seed, the script generates 200 trajectories once, splits
 whole trajectories into 140 training, 30 validation, and 30 test trajectories,
 and fits both models on the same training snapshot matrices. Only validation
-trajectories are scored. The test split is reserved for later comparisons.
+trajectories are scored. The [final report](final_report.md) covers the held-out comparison.
 
 EDMD uses the fixed dictionary `[theta, omega, sin(theta), cos(theta), 1]`.
 Its rollout lifts the initial state once and evolves all five features linearly.

@@ -1,42 +1,8 @@
 # Data Driven Nonlinear Dynamics
 
-Data Driven Nonlinear Dynamics is a scientific machine-learning
-project focused on learning approximately linear latent dynamics for nonlinear
-systems. The first benchmark is a damped pendulum, which is simple enough to
-analyze physically but still rich enough to expose the limitations of linear
-models.
+I compared five models for forecasting a damped pendulum from its angle and angular velocity. On held-out trajectories, EDMD gave the lowest 10-second rollout error for small swings. The MLP gave the lowest rollout error for broad motion. Each result held across three dataset seeds.
 
-The project is organized around a practical research workflow:
-
-- model the nonlinear dynamics with a first-order state-space system,
-- generate trajectories from randomized initial conditions,
-- fit a linear baseline using DMD,
-- compare one-step and multi-step predictive performance,
-- build toward richer Koopman and neural baselines.
-
-## Current project status
-
-The codebase is already beyond the initial simulator-only milestone. The current
-repository includes:
-
-- a pendulum ODE simulator and physical validation tests,
-- randomized trajectory generation for a dataset of pendulum rollouts,
-- a train/validation/test split over entire trajectories,
-- DMD fitting with the least-squares snapshot matrix formula,
-- evaluation scripts for one-step and rollout error,
-- plotting utilities for trajectories, phase portraits, and predictive error.
-
-In other words, the project is currently at the DMD-baseline stage, with the
-pendulum used as the benchmark system for evaluating linear forecasting methods.
-
-I have evaluated the DMD baseline on small-angle and broad-motion validation
-trajectories across three dataset seeds. It beats persistence on one-step
-prediction in both regimes, but broad-motion recursive rollouts accumulate
-substantial error. The next comparison is with nonlinear features through EDMD.
-Held-out test evaluation is still pending.
-
-See the [DMD baseline report](docs/DMD_BASELINE.md) for the setup, results,
-example predictions, and what I plan to test next.
+[Final report](docs/final_report.md) · [Held-out results by model and seed](docs/benchmarks/final/test/summary.md)
 
 ## Physical model
 
@@ -57,30 +23,11 @@ This is implemented in the system model and numerically integrated with SciPy.
 
 ## Repository layout
 
-```text
-.
-├── README.md
-├── LEARNING_PLAN.md
-├── requirements.txt
-├── results/
-├── scripts/
-│   ├── run_pendulum.py
-│   ├── train_dmd.py
-│   └── evaluate_dmd.py
-├── src/
-│   └── data_driven_nonlinear_dynamics/
-│       ├── data/
-│       │   └── generate_dataset.py
-│       ├── evaluation/
-│       │   └── metrics.py
-│       ├── models/
-│       │   └── dmd.py
-│       └── systems/
-│           └── pendulum.py
-├── tests/
-│   └── test_pendulum.py
-└── .gitignore
-```
+- `src/data_driven_nonlinear_dynamics/` contains the simulator, dataset construction, models, and metrics.
+- `scripts/` contains the training and evaluation entry points.
+- `docs/` contains the final report, earlier validation reports, and benchmark results.
+- `results/` holds locally generated checkpoints and simulation figures.
+- `tests/` covers the simulator, trajectory splits, model behavior, training losses, and evaluation.
 
 ## Key modules
 
@@ -192,48 +139,26 @@ existing results, and custom checkpoint paths.
 python -m unittest discover -s tests -v
 ```
 
-The tests currently validate the physical assumptions behind the pendulum model,
-including equilibrium behavior, shape correctness, and energy loss under damping.
+## Reproduce the held-out benchmark
 
-## What the project is aiming to learn
+After installing the dependencies below, run these commands from the repository root. On a fresh checkout, the first three commands create the neural checkpoints under `results/`. If the matching checkpoints are already available, use the fourth command directly.
 
-The central research question is:
+```bash
+python scripts/train_mlp.py --regime small_angle --seed 42
+python scripts/train_koopman.py --regime small_angle --seed 42
+python scripts/train_koopman.py --regime small_angle --seed 42 --rollout-horizon 10
+python scripts/evaluate_benchmark.py --regime small_angle --seed 42 --split test
+```
 
-> Can we learn an approximately linear latent representation for a nonlinear
-> dynamical system, and how well does that representation predict the system over
-> time?
+The default training budget is 100 epochs and the model seed is 42. For the full benchmark, run the same sequence for both `small_angle` and `broad_motion` and each dataset seed in `42, 43, 44`. The evaluator fits DMD and EDMD on training data, loads the three neural checkpoints, and writes each test comparison under `docs/benchmarks/final/test/`. The [test summary](docs/benchmarks/final/test/summary.md) links all six published comparisons.
 
-The pendulum is the first benchmark because it is nonlinear, low-dimensional, and
-easy to understand physically. Linear baselines like DMD help establish a clear
-reference point before introducing richer latent-variable models such as neural
-or Koopman-based approaches.
+## Scope
 
-## Research roadmap
-
-The current codebase is aligned with the following roadmap:
-
-- Milestone 1: pendulum simulation and physical validation — complete
-- Milestone 2: trajectory dataset and train/validation/test split — complete
-- Milestone 3: DMD baseline and validation evaluation — complete; test evaluation pending
-- Next comparison: EDMD with fixed nonlinear features
-- Milestone 4: one-step MLP baseline — next
-- Milestone 5: Koopman encoder, latent linear dynamics, and decoder — next
-- Milestone 6: multistep training and long-horizon evaluation — planned
-- Milestone 7: noise, distribution-shift, and latent-dimension experiments — planned
-- Milestone 8: Duffing oscillator, final report, and demonstration — planned
-
-The cart-pole control extension should come only after the pendulum and Koopman
-research stack are working reliably.
-
-## Practical notes
-
-- The repository is intentionally designed as a learning project: small files,
-  explicit steps, and easy-to-inspect scripts.
-- The DMD model is a good baseline, but it is not the final research target.
-- For physically meaningful experiments, compare one-step predictions and long
-  recursive rollouts separately; they do not always agree.
+The completed pendulum benchmark covers simulation, physical checks, DMD, EDMD, the MLP, learned Koopman dynamics, short-rollout training, and held-out evaluation. The original research roadmap also proposed noise and distribution-shift experiments, latent-dimension sweeps, a Duffing oscillator benchmark, and a separate demonstration. Those remain future work.
 
 ## Getting started
+
+The reported scores were verified with Python 3.9.6, NumPy 2.0.2, SciPy 1.13.1, Matplotlib 3.9.4, and PyTorch 2.8.0.
 
 On macOS/Linux:
 

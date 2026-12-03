@@ -1,5 +1,8 @@
 # DMD baseline: predicting pendulum motion
 
+This milestone report covers DMD validation. The [final report](final_report.md) includes the held-out comparison of all five models.
+
+
 I started with DMD to see how far a simple linear model could go before adding
 nonlinear features or neural networks. The question for this experiment was:
 how well can DMD predict a damped pendulum, and how much does the answer change
@@ -81,9 +84,8 @@ predictions remain visually close to the true states because they receive a
 fresh true state at every step.
 
 In both figures, the first three panels show the selected trajectory. The final
-panel averages errors across all validation trajectories. Time is in seconds;
-the velocity panel's horizontal label still says “Time Step,” and its vertical
-quantity is angular velocity in rad/s.
+panel averages errors across all validation trajectories. Time is in seconds and
+angular velocity is in rad/s.
 
 This behavior is consistent with the small-angle approximation `sin(theta) ≈
 theta`: near equilibrium, the pendulum is approximately linear. Larger motions

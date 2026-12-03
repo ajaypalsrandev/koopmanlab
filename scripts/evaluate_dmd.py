@@ -200,7 +200,7 @@ def plot_trajectory_comparison(times, evaluation, output_path, selection="repres
         velocity_ax.plot(times, true_states[:, 1], label="True", color="tab:blue")
         velocity_ax.plot(times, rollout_states[:, 1], label="Rollout", color="tab:orange")
         velocity_ax.plot(times[1:], one_step_predictions[:, 1], label="One-step Prediction", color="tab:green")
-        velocity_ax.set(title="Angular Velocities (rad/s)", xlabel="Time Step", ylabel="State")
+        velocity_ax.set(title="Angular velocity", xlabel="Time (s)", ylabel="Angular velocity (rad/s)")
         velocity_ax.legend()
     
         phase_ax = axes[1, 0]

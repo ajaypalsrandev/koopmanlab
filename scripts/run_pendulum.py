@@ -73,7 +73,7 @@ def main() -> None:
     figure2, axes2 = plt.subplots(1, 1, figsize=(6, 5))
     axes2.plot(times, omega_dot, color="tab:green")
     axes2.set(
-        title="Angular acceleration vs. angle",
+        title="Angular acceleration over time",
         xlabel="Angle (rad)",
         ylabel="Angular acceleration (rad/s²)",
     )
